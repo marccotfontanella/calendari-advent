@@ -102,71 +102,37 @@ $("close").addEventListener("click", tanca);
 $("overlay").addEventListener("click", e => { if (e.target.id === "overlay") tanca(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") tanca(); });
 
-/* ---------- Neu que cau de fons ---------- */
+/* ---------- Neu que cau de fons ----------
+   Va amb animacions CSS (les fa el processador gràfic), així no depèn
+   del scroll ni de la barra del navegador del mòbil. */
 (function () {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const c = document.createElement("canvas");
-  c.id = "neu";
-  document.body.prepend(c);
-  const x = c.getContext("2d");
-  let w, h;
-  // Al mòbil, quan fas scroll la barra del navegador s'amaga i innerHeight canvia.
-  // Per això fem el llenç prou alt perquè no calgui redimensionar-lo mai
-  // i només el recalculem si canvia l'amplada (per exemple, en girar el mòbil).
-  let amplada = 0;
-  const mida = () => {
-    amplada = innerWidth;
-    w = c.width = innerWidth;
-    h = c.height = Math.max(innerHeight, screen.height);
-    c.style.width = w + "px";
-    c.style.height = h + "px";
-  };
-  mida();
-  addEventListener("resize", () => { if (innerWidth !== amplada) mida(); });
+  const cont = document.createElement("div");
+  cont.id = "neu";
+  document.body.prepend(cont);
 
-  const n = innerWidth < 600 ? 100 : 180; // quantitat de floquets
-  const flocs = Array.from({ length: n }, () => ({
-    x: Math.random() * innerWidth,
-    y: Math.random() * innerHeight,
-    r: Math.random() * 2.4 + 0.8,
-    v: Math.random() * 0.8 + 0.3,
-    d: Math.random() * Math.PI * 2
-  }));
-
-  const fugaces = [];
-
-  function pinta() {
-    x.clearRect(0, 0, w, h);
-    x.fillStyle = "rgba(255,255,255,.8)";
-    for (const f of flocs) {
-      f.y += f.v;
-      f.d += 0.01;
-      f.x += Math.sin(f.d) * 0.4;
-      if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
-      x.beginPath();
-      x.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      x.fill();
-    }
-    // Estrella fugaç de tant en tant (puja el 0.004 per veure'n més)
-    if (Math.random() < 0.004 && fugaces.length < 2) {
-      fugaces.push({ x: Math.random() * w * 0.8, y: Math.random() * h * 0.4, vx: 7 + Math.random() * 4, vy: 3 + Math.random() * 2, l: 0 });
-    }
-    for (let i = fugaces.length - 1; i >= 0; i--) {
-      const e = fugaces[i];
-      e.x += e.vx; e.y += e.vy; e.l += 0.016;
-      const a = Math.max(0, 1 - e.l);
-      const cua = x.createLinearGradient(e.x, e.y, e.x - e.vx * 9, e.y - e.vy * 9);
-      cua.addColorStop(0, "rgba(255,230,160," + a + ")");
-      cua.addColorStop(1, "rgba(255,230,160,0)");
-      x.strokeStyle = cua;
-      x.lineWidth = 2;
-      x.beginPath();
-      x.moveTo(e.x, e.y);
-      x.lineTo(e.x - e.vx * 9, e.y - e.vy * 9);
-      x.stroke();
-      if (e.l >= 1) fugaces.splice(i, 1);
-    }
-    requestAnimationFrame(pinta);
+  const n = innerWidth < 600 ? 70 : 140; // quantitat de floquets
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement("span");
+    const r = Math.random() * 2.4 + 0.8;
+    f.className = "floc";
+    f.style.left = Math.random() * 100 + "%";
+    f.style.width = f.style.height = r * 2 + "px";
+    f.style.animationDuration = 9 + Math.random() * 10 + "s";
+    f.style.animationDelay = -Math.random() * 18 + "s";
+    f.style.setProperty("--drift", Math.random() * 80 - 40 + "px");
+    cont.appendChild(f);
   }
-  pinta();
+
+  // Estrella fugaç de tant en tant
+  function fuga() {
+    const e = document.createElement("div");
+    e.className = "fugac";
+    e.style.left = Math.random() * 50 + "%";
+    e.style.top = 5 + Math.random() * 30 + "%";
+    e.addEventListener("animationend", () => e.remove());
+    cont.appendChild(e);
+    setTimeout(fuga, 4000 + Math.random() * 5000);
+  }
+  setTimeout(fuga, 2500);
 })();

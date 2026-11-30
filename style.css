@@ -248,16 +248,59 @@ body::before {
   background-size: 250px 200px, 300px 250px, 350px 300px
 }
 
-#neu {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0
-}
-
 header,
 main,
 footer {
   position: relative;
   z-index: 1
+}
+
+/* Neu i estrelles fugaces (animacions CSS, independents del scroll) */
+#neu {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0
+}
+
+.floc {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .85);
+  will-change: transform;
+  animation: caure linear infinite
+}
+
+@keyframes caure {
+  from {
+    transform: translate3d(0, -5vh, 0)
+  }
+
+  to {
+    transform: translate3d(var(--drift, 0px), 105vh, 0)
+  }
+}
+
+.fugac {
+  position: absolute;
+  width: 130px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 230, 160, 0), rgba(255, 230, 160, .95));
+  will-change: transform, opacity;
+  animation: fug 1.2s ease-out forwards
+}
+
+@keyframes fug {
+  from {
+    transform: rotate(24deg) translateX(0);
+    opacity: 1
+  }
+
+  to {
+    transform: rotate(24deg) translateX(75vw);
+    opacity: 0
+  }
 }
