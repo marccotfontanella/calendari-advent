@@ -101,3 +101,62 @@ function tanca() { $("overlay").classList.remove("on"); }
 $("close").addEventListener("click", tanca);
 $("overlay").addEventListener("click", e => { if (e.target.id === "overlay") tanca(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") tanca(); });
+
+/* ---------- Neu que cau de fons ---------- */
+(function () {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas");
+  c.id = "neu";
+  document.body.prepend(c);
+  const x = c.getContext("2d");
+  let w, h;
+  const mida = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+  mida();
+  addEventListener("resize", mida);
+
+  const n = innerWidth < 600 ? 100 : 180; // quantitat de floquets
+  const flocs = Array.from({ length: n }, () => ({
+    x: Math.random() * innerWidth,
+    y: Math.random() * innerHeight,
+    r: Math.random() * 2.4 + 0.8,
+    v: Math.random() * 0.8 + 0.3,
+    d: Math.random() * Math.PI * 2
+  }));
+
+  const fugaces = [];
+
+  function pinta() {
+    x.clearRect(0, 0, w, h);
+    x.fillStyle = "rgba(255,255,255,.8)";
+    for (const f of flocs) {
+      f.y += f.v;
+      f.d += 0.01;
+      f.x += Math.sin(f.d) * 0.4;
+      if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+      x.beginPath();
+      x.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      x.fill();
+    }
+    // Estrella fugaç de tant en tant (puja el 0.004 per veure'n més)
+    if (Math.random() < 0.004 && fugaces.length < 2) {
+      fugaces.push({ x: Math.random() * w * 0.8, y: Math.random() * h * 0.4, vx: 7 + Math.random() * 4, vy: 3 + Math.random() * 2, l: 0 });
+    }
+    for (let i = fugaces.length - 1; i >= 0; i--) {
+      const e = fugaces[i];
+      e.x += e.vx; e.y += e.vy; e.l += 0.016;
+      const a = Math.max(0, 1 - e.l);
+      const cua = x.createLinearGradient(e.x, e.y, e.x - e.vx * 9, e.y - e.vy * 9);
+      cua.addColorStop(0, "rgba(255,230,160," + a + ")");
+      cua.addColorStop(1, "rgba(255,230,160,0)");
+      x.strokeStyle = cua;
+      x.lineWidth = 2;
+      x.beginPath();
+      x.moveTo(e.x, e.y);
+      x.lineTo(e.x - e.vx * 9, e.y - e.vy * 9);
+      x.stroke();
+      if (e.l >= 1) fugaces.splice(i, 1);
+    }
+    requestAnimationFrame(pinta);
+  }
+  pinta();
+})();
