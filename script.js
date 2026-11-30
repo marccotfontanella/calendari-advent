@@ -110,9 +110,19 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") tanca(); });
   document.body.prepend(c);
   const x = c.getContext("2d");
   let w, h;
-  const mida = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+  // Al mòbil, quan fas scroll la barra del navegador s'amaga i innerHeight canvia.
+  // Per això fem el llenç prou alt perquè no calgui redimensionar-lo mai
+  // i només el recalculem si canvia l'amplada (per exemple, en girar el mòbil).
+  let amplada = 0;
+  const mida = () => {
+    amplada = innerWidth;
+    w = c.width = innerWidth;
+    h = c.height = Math.max(innerHeight, screen.height);
+    c.style.width = w + "px";
+    c.style.height = h + "px";
+  };
   mida();
-  addEventListener("resize", mida);
+  addEventListener("resize", () => { if (innerWidth !== amplada) mida(); });
 
   const n = innerWidth < 600 ? 100 : 180; // quantitat de floquets
   const flocs = Array.from({ length: n }, () => ({
