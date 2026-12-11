@@ -1,0 +1,12 @@
+{
+  "name": "Calendari d'advent",
+  "short_name": "Advent",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12284e",
+  "theme_color": "#12284e",
+  "icons": [
+    { "src": "icona.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
