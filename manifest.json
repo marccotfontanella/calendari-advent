@@ -1,6 +1,6 @@
 {
   "name": "Calendari d'advent",
-  "short_name": "Advent",
+  "short_name": "Pingüineta",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
